@@ -136,7 +136,13 @@ export const isValidMacAddress = (macAddress: string): boolean => {
     // sometimes returned by ioreg, for example
     return false;
   }
-  return /^[0-9a-f]{12}$/.test(cleanedMacAddress);
+  // If it looks like a MAC address, validate it strictly
+  if (/^[0-9a-f]{12}$/.test(cleanedMacAddress)) {
+    return true;
+  }
+  // Otherwise, if it's not empty and not just whitespace, it might be a valid SSID
+  // The original function name is misleading as it's used for both SSID and BSSID validation
+  return macAddress.trim().length > 0 && !macAddress.includes("redacted");
 };
 /**
  * The iperfRunner code receives a JSON object of all the test results.

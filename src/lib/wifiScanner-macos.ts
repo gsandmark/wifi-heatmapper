@@ -509,6 +509,18 @@ const parseChannel = (channelString: string): number[] => {
       channelWidthStr = "0";
     }
   }
+  // Handle "5g165 (20 MHz, Active)" format
+  else if (channelString.match(/^\d+g\d+/)) {
+    const parts = channelString.match(/^(\d+)g(\d+)/);
+    if (parts) {
+      channelStr = parts[2];
+    }
+    // try to find width in parens
+    const widthMatch = channelString.match(/(\d+)\s*[Mm][Hh][Zz]/);
+    if (widthMatch) {
+      channelWidthStr = widthMatch[1];
+    }
+  }
   // macos 12 - "11 (20 MHz, Active)" or "144 (40Mhz, DFS)"
   else {
     const match = channelString.match(/(\d+).*?(\d+)\s*[Mm][Hh][Zz]/);
@@ -592,9 +604,9 @@ export function parseWdutilOutput(output: string): WifiResults {
 type MappingSpec =
   | string
   | {
-      key: string;
-      transform?: (value: any) => string | Record<string, string>;
-    };
+    key: string;
+    transform?: (value: any) => string | Record<string, string>;
+  };
 type SPToWifiMap = Record<string, MappingSpec>;
 
 // A map to convert from system_profiler property names to WifiResults property names
